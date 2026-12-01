@@ -17,7 +17,7 @@ export const zh: Record<ILocalesKey, string> = {
   TINIFY_CONFIG_PRESERVE_CREATION: '创建时间',
   TINIFY_CONFIG_PRESERVE_LOCATION: '位置',
   TINIFY_CONFIG_MIN_SIZE: '最小体积（KB）',
-  TINIFY_CONFIG_MIN_SIZE_TIP: '小于这个大小的图片直接上传不压缩，0 表示全部压缩',
+  TINIFY_CONFIG_MIN_SIZE_TIP: '单位 KB，比如 50 表示 50 KB。小于这个大小的图片直接上传不压缩，0 表示全部压缩',
 
   TINIFY_NO_API_KEY: '请先设置 TinyPNG API Key：picgo set plugin tinify、PicGo 插件设置，或环境变量 TINYPNG_API_KEY',
   TINIFY_INVALID_CONVERT: '不支持的目标格式「${value}」，可选：${formats}',

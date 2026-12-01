@@ -15,7 +15,7 @@ export const en = {
   TINIFY_CONFIG_PRESERVE_CREATION: 'Creation time',
   TINIFY_CONFIG_PRESERVE_LOCATION: 'Location',
   TINIFY_CONFIG_MIN_SIZE: 'Minimum size (KB)',
-  TINIFY_CONFIG_MIN_SIZE_TIP: 'Images smaller than this are uploaded as is. 0 compresses every image',
+  TINIFY_CONFIG_MIN_SIZE_TIP: 'In KB, e.g. 50 means 50 KB. Images smaller than this are uploaded as is; 0 compresses every image',
 
   TINIFY_NO_API_KEY: 'Set a TinyPNG API key first: picgo set plugin tinify, the PicGo plugin settings, or the TINYPNG_API_KEY environment variable',
   TINIFY_INVALID_CONVERT: 'Unknown target format "${value}", use one of: ${formats}',
