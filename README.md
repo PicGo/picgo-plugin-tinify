@@ -1,3 +1,5 @@
+<p align="center"><img src="./logo.webp" width="128" alt="picgo-plugin-tinify"></p>
+
 # picgo-plugin-tinify
 
 [中文说明](./README_CN.md)
