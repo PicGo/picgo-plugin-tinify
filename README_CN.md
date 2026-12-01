@@ -42,6 +42,8 @@ GUI：插件设置 → tinify → 配置插件。CLI：`picgo set plugin tinify`
 - 小于最小体积的图片；
 - 不转换格式时 TinyPNG 压不小的图片：保留原图。
 
+在终端里（`picgo upload`、`picgo tinify`）压缩时会显示转圈和已完成张数。GUI、静默模式和输出被管道接走时不显示。
+
 压缩失败（没填 Key、Key 错误、本月额度用完、网络错误）时上传原图，GUI 弹出通知。Key 错误或额度用完后，这一批剩下的图片不再请求 TinyPNG。
 
 ## 命令行

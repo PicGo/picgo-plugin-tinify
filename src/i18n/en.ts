@@ -39,6 +39,7 @@ export const en = {
   TINIFY_UPLOAD_ORIGINAL: 'Compression failed, uploading the original images',
   TINIFY_NOTIFY_FAILED_TITLE: 'Image compression failed',
   TINIFY_NOTIFY_FAILED_BODY: '${count} images were uploaded uncompressed. ${message}',
+  TINIFY_PROGRESS: 'Compressing with ${engine}, ${done}/${total} done',
   TINIFY_COMPRESSION_COUNT: 'TinyPNG compressions this month: ${count}',
 
   TINIFY_CLI_WROTE: '${name}: ${before} → ${after} (${ratio}) → ${path}',

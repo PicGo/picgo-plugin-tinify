@@ -41,6 +41,7 @@ export const zh: Record<ILocalesKey, string> = {
   TINIFY_UPLOAD_ORIGINAL: '压缩失败，改为上传原图',
   TINIFY_NOTIFY_FAILED_TITLE: '图片压缩失败',
   TINIFY_NOTIFY_FAILED_BODY: '${count} 张图片未压缩，已按原图上传。${message}',
+  TINIFY_PROGRESS: '正在用 ${engine} 压缩，已完成 ${done}/${total}',
   TINIFY_COMPRESSION_COUNT: '本月 TinyPNG 已用 ${count} 次压缩',
 
   TINIFY_CLI_WROTE: '${name}：${before} → ${after}（${ratio}）→ ${path}',

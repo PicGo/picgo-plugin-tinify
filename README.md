@@ -42,6 +42,8 @@ Once configured, every upload is compressed first. The plugin reads the real for
 - images smaller than the minimum size;
 - images TinyPNG can't make smaller without a conversion: the original is kept.
 
+In a terminal (`picgo upload`, `picgo tinify`), a spinner shows how many images are done while they are compressed. It stays off in the GUI, in silent mode and when the output is piped.
+
 If compression fails (no key, wrong key, monthly limit reached, network error), the original image is uploaded and the GUI shows a notification. After a wrong key or a reached limit the plugin stops calling TinyPNG for the rest of the batch.
 
 ## Command line

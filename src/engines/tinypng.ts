@@ -30,6 +30,7 @@ const parseError = (res: HttpResponse): { error: string, message: string } => {
  */
 export class TinyPngEngine implements CompressionEngine {
   readonly id = 'tinypng'
+  readonly name = 'TinyPNG'
   readonly inputFormats = TINYPNG_INPUT_FORMATS
   compressionCount?: number
 

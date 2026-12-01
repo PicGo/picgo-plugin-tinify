@@ -4,6 +4,7 @@ import { configuredEngine, getSettings, getUserConfig } from './config'
 import { createEngine, ENGINE_INPUT_FORMATS, EngineError } from './engines'
 import { currentExtname, detectFormat, extnameFor, formatBytes, formatRatio, MIME_TYPES, replaceExtname } from './format'
 import { T } from './i18n'
+import { createSpinner, spinnerLogger } from './spinner'
 
 const CONCURRENCY = 3
 
@@ -88,14 +89,22 @@ export const handleBeforeUpload = async (ctx: IPicGo): Promise<IPicGo> => {
   let failed = 0
   let stopped = false
 
-  await mapLimit(candidates, CONCURRENCY, async ({ item, input }) => {
+  const spinner = createSpinner(ctx)
+  const log = spinnerLogger(ctx, spinner)
+  let done = 0
+  const progress = (): void => {
+    spinner.update($T('TINIFY_PROGRESS', { engine: engine.name, done: String(done), total: String(candidates.length) }))
+  }
+  progress()
+
+  const compressOne = async ({ item, input }: Candidate): Promise<void> => {
     const name = item.fileName ?? ''
     if (stopped) {
       failed++
       return
     }
     if (input.length < settings.minSizeBytes) {
-      ctx.log.info($T('TINIFY_SKIP_SMALL', { name, size: formatBytes(settings.minSizeBytes) }))
+      log.info($T('TINIFY_SKIP_SMALL', { name, size: formatBytes(settings.minSizeBytes) }))
       return
     }
     try {
@@ -105,15 +114,15 @@ export const handleBeforeUpload = async (ctx: IPicGo): Promise<IPicGo> => {
         preserve: settings.preserve
       })
       if (outcome.status === 'unsupported') {
-        ctx.log.info($T('TINIFY_SKIP_UNSUPPORTED', { name }))
+        log.info($T('TINIFY_SKIP_UNSUPPORTED', { name }))
         return
       }
       if (outcome.status === 'notSmaller') {
-        ctx.log.info($T('TINIFY_SKIP_NOT_SMALLER', { name }))
+        log.info($T('TINIFY_SKIP_NOT_SMALLER', { name }))
         return
       }
       applyResult(item, outcome.buffer, outcome.format, outcome.inputFormat)
-      ctx.log.success($T('TINIFY_COMPRESSED', {
+      log.success($T('TINIFY_COMPRESSED', {
         name: item.fileName ?? name,
         before: formatBytes(outcome.before),
         after: formatBytes(outcome.after),
@@ -123,16 +132,25 @@ export const handleBeforeUpload = async (ctx: IPicGo): Promise<IPicGo> => {
       failed++
       const message = e instanceof Error ? e.message : String(e)
       failures.push(message)
-      ctx.log.warn($T('TINIFY_FAILED_ITEM', { name, message }))
+      log.warn($T('TINIFY_FAILED_ITEM', { name, message }))
       // A bad key or a used-up quota fails every image the same way; don't spend more requests.
       if (e instanceof EngineError && e.fatal) {
         stopped = true
       }
       if (!(e instanceof EngineError)) {
-        ctx.log.error(e)
+        log.error(e)
       }
     }
-  })
+  }
+
+  await mapLimit(candidates, CONCURRENCY, async candidate => {
+    try {
+      await compressOne(candidate)
+    } finally {
+      done++
+      progress()
+    }
+  }).finally(() => { spinner.stop() })
 
   const usage = engine.usage?.()
   if (usage) {

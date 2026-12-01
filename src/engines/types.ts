@@ -23,6 +23,8 @@ export interface CompressResult {
  */
 export interface CompressionEngine {
   readonly id: string
+  /** Shown to users, e.g. in the CLI progress line. */
+  readonly name: string
   /** Input formats the engine accepts. */
   readonly inputFormats: readonly ImageFormat[]
   compress: (input: Buffer, options: CompressOptions) => Promise<CompressResult>

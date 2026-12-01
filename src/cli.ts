@@ -6,6 +6,7 @@ import { ConfigError, getSettings, parseConvert, parsePreserve, type Settings } 
 import { createEngine, EngineError } from './engines'
 import { currentExtname, extnameFor, formatBytes, formatRatio, replaceExtname } from './format'
 import { T, type Translate } from './i18n'
+import { createSpinner, spinnerLogger } from './spinner'
 
 const CONCURRENCY = 3
 
@@ -64,7 +65,15 @@ export const tinifyCommand = async (ctx: IPicGo, files: string[], flags: TinifyF
   const counts = { done: 0, skipped: 0, failed: 0, before: 0, after: 0 }
   let stopped: string | undefined
 
-  await mapLimit(files, CONCURRENCY, async file => {
+  const spinner = createSpinner(ctx)
+  const log = spinnerLogger(ctx, spinner)
+  let finished = 0
+  const progress = (): void => {
+    spinner.update($T('TINIFY_PROGRESS', { engine: engine.name, done: String(finished), total: String(files.length) }))
+  }
+  progress()
+
+  const tinifyOne = async (file: string): Promise<void> => {
     const input = path.resolve(file)
     const name = path.basename(input)
     if (stopped) {
@@ -72,7 +81,7 @@ export const tinifyCommand = async (ctx: IPicGo, files: string[], flags: TinifyF
       return
     }
     if (!fs.existsSync(input) || !fs.statSync(input).isFile()) {
-      ctx.log.error($T('TINIFY_CLI_NOT_FILE', { path: file }))
+      log.error($T('TINIFY_CLI_NOT_FILE', { path: file }))
       counts.failed++
       return
     }
@@ -84,7 +93,7 @@ export const tinifyCommand = async (ctx: IPicGo, files: string[], flags: TinifyF
         preserve: settings.preserve
       })
       if (outcome.status !== 'compressed') {
-        ctx.log.info($T(outcome.status === 'unsupported' ? 'TINIFY_SKIP_UNSUPPORTED' : 'TINIFY_SKIP_NOT_SMALLER', { name }))
+        log.info($T(outcome.status === 'unsupported' ? 'TINIFY_SKIP_UNSUPPORTED' : 'TINIFY_SKIP_NOT_SMALLER', { name }))
         counts.skipped++
         if (outcome.status === 'notSmaller' && flags.outDir) {
           // Still deliver the file to the output folder so it holds the full set.
@@ -98,7 +107,7 @@ export const tinifyCommand = async (ctx: IPicGo, files: string[], flags: TinifyF
       counts.done++
       counts.before += outcome.before
       counts.after += outcome.after
-      ctx.log.success($T('TINIFY_CLI_WROTE', {
+      log.success($T('TINIFY_CLI_WROTE', {
         name,
         before: formatBytes(outcome.before),
         after: formatBytes(outcome.after),
@@ -108,12 +117,21 @@ export const tinifyCommand = async (ctx: IPicGo, files: string[], flags: TinifyF
     } catch (e) {
       counts.failed++
       const message = e instanceof Error ? e.message : String(e)
-      ctx.log.error($T('TINIFY_FAILED_ITEM', { name, message }))
+      log.error($T('TINIFY_FAILED_ITEM', { name, message }))
       if (e instanceof EngineError && e.fatal) {
         stopped = message
       }
     }
-  })
+  }
+
+  await mapLimit(files, CONCURRENCY, async file => {
+    try {
+      await tinifyOne(file)
+    } finally {
+      finished++
+      progress()
+    }
+  }).finally(() => { spinner.stop() })
 
   if (stopped) {
     ctx.log.error($T('TINIFY_CLI_STOPPED', { message: stopped }))
